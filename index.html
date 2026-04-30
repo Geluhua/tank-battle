@@ -539,7 +539,7 @@ function updateBullets() {
 
 function respawnPlayer() {
   if (game.over) return;
-  game.player = createTank(9 * TILE, 18 * TILE, 0, true);
+  game.player = createTank(9 * TILE, 15 * TILE, 0, true);
   game.spawnParticles(game.player.x + TANK_SIZE/2, game.player.y + TANK_SIZE/2, '#ffcc00', 16);
 }
 
@@ -817,8 +817,23 @@ function startLevel() {
   game.map[19][9] = T.BASE;
   game.map[19][10] = T.BASE;
 
-  // Spawn player
-  game.player = createTank(9 * TILE, 18 * TILE, 0, true);
+  // Protect base with brick walls (classic Battle City style)
+  const walls = [
+    // top wall
+    [16, 8], [16, 9], [16, 10], [16, 11],
+    // left wall
+    [17, 8], [18, 8],
+    // right wall
+    [17, 11], [18, 11],
+  ];
+  for (const [r, c] of walls) {
+    if (r >= 0 && r < ROWS && c >= 0 && c < COLS && game.map[r][c] === T.EMPTY) {
+      game.map[r][c] = T.BRICK;
+    }
+  }
+
+  // Spawn player (above the base enclosure, not ON the base)
+  game.player = createTank(9 * TILE, 15 * TILE, 0, true);
 
   game.running = true;
   game.paused = true;
